@@ -1,0 +1,12 @@
+# Локальные секреты и служебные файлы
+.env
+.env.*
+!.env.example
+
+# Зависимости
+node_modules/
+
+# Логи и мусор ОС
+*.log
+.DS_Store
+Thumbs.db
