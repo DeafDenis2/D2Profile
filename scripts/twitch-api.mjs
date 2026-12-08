@@ -23,8 +23,13 @@ export function requireCredentials() {
 export async function getAppToken() {
     requireCredentials();
 
-    /* Длины безопасно писать в лог: по ним видно, пришли ли ключи целиком. */
-    console.log("[auth] client_id=" + CLIENT_ID.length + " chars, secret=" + CLIENT_SECRET.length + " chars");
+    /* Длины безопасно писать в лог: по ним видно, пришли ли ключи целиком.
+       Флаг same=true означает, что в секрет по ошибке вставили Client ID. */
+    console.log(
+        "[auth] client_id=" + CLIENT_ID.length + " chars, " +
+        "secret=" + CLIENT_SECRET.length + " chars, " +
+        "same=" + (CLIENT_ID === CLIENT_SECRET)
+    );
 
     const body = new URLSearchParams({
         client_id: CLIENT_ID,
