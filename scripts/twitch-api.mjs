@@ -1,5 +1,11 @@
-const CLIENT_ID = process.env.TWITCH_CLIENT_ID;
-const CLIENT_SECRET = process.env.TWITCH_CLIENT_SECRET;
+/* GitHub может сохранить секрет с пробелом или переносом строки на конце,
+   а Twitch такие значения не принимает. Убираем все пробельные символы. */
+function cleanCredential(value) {
+    return String(value || "").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
+}
+
+const CLIENT_ID = cleanCredential(process.env.TWITCH_CLIENT_ID);
+const CLIENT_SECRET = cleanCredential(process.env.TWITCH_CLIENT_SECRET);
 
 export const USER_ID = process.env.TWITCH_USER_ID || "679035823";
 export const TIMEZONE = process.env.TIMEZONE || "Europe/Moscow";
@@ -16,6 +22,9 @@ export function requireCredentials() {
 
 export async function getAppToken() {
     requireCredentials();
+
+    /* Длины безопасно писать в лог: по ним видно, пришли ли ключи целиком. */
+    console.log("[auth] client_id=" + CLIENT_ID.length + " chars, secret=" + CLIENT_SECRET.length + " chars");
 
     const body = new URLSearchParams({
         client_id: CLIENT_ID,
