@@ -1,4 +1,4 @@
-import fs from "node:fs/promises";
+﻿import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,34 +11,12 @@ import {
     TIMEZONE,
     HISTORY_DAYS
 } from "./twitch-api.mjs";
+import { applySamples, emptyDay } from "./stream-days.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const samplesPath = path.join(root, "data", "viewer-samples.json");
 const outputPath = path.join(root, "data", "streams.json");
 const statsPath = path.join(root, "data", "stats.json");
-
-function emptyDay(date) {
-    return {
-        date,
-        streams: 0,
-        minutes: 0,
-        views: 0,
-        viewerSamples: 0,
-        viewersSum: 0,
-        peakViewers: null,
-        videos: []
-    };
-}
-
-function applySample(days, sample) {
-    if (!sample || !sample.date) return;
-    const viewers = Number(sample.viewers) || 0;
-    const day = days[sample.date] || (days[sample.date] = emptyDay(sample.date));
-
-    day.viewerSamples += 1;
-    day.viewersSum += viewers;
-    day.peakViewers = Math.max(day.peakViewers === null ? viewers : day.peakViewers, viewers);
-}
 
 async function readSamples() {
     try {
@@ -130,8 +108,8 @@ for (const video of vods) {
     });
 }
 
-const samples = await readSamples();
-for (const sample of samples) applySample(days, sample);
+const samples = (await readSamples()).filter((sample) => Date.parse(sample.ts) >= cutoff);
+applySamples(days, samples);
 
 for (const day of Object.values(days)) {
     day.avgViewers = day.viewerSamples
@@ -170,9 +148,9 @@ const payload = {
 await fs.mkdir(path.dirname(outputPath), { recursive: true });
 await fs.writeFile(outputPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
 
-/* Публичный Helix не отдаёт фолловеров по app token, поэтому число
-   приходит из api.ivr.fi. Пишем его в stats.json, чтобы сайт показывал
-   актуальное значение; при неудаче оставляем прежний файл как fallback. */
+/* РџСѓР±Р»РёС‡РЅС‹Р№ Helix РЅРµ РѕС‚РґР°С‘С‚ С„РѕР»Р»РѕРІРµСЂРѕРІ РїРѕ app token, РїРѕСЌС‚РѕРјСѓ С‡РёСЃР»Рѕ
+   РїСЂРёС…РѕРґРёС‚ РёР· api.ivr.fi. РџРёС€РµРј РµРіРѕ РІ stats.json, С‡С‚РѕР±С‹ СЃР°Р№С‚ РїРѕРєР°Р·С‹РІР°Р»
+   Р°РєС‚СѓР°Р»СЊРЅРѕРµ Р·РЅР°С‡РµРЅРёРµ; РїСЂРё РЅРµСѓРґР°С‡Рµ РѕСЃС‚Р°РІР»СЏРµРј РїСЂРµР¶РЅРёР№ С„Р°Р№Р» РєР°Рє fallback. */
 if (typeof followers === "number") {
     await fs.mkdir(path.dirname(statsPath), { recursive: true });
     await fs.writeFile(statsPath, JSON.stringify({ followers }, null, 2) + "\n", "utf8");

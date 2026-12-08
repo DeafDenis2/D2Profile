@@ -11,6 +11,7 @@
     var avgEl = document.getElementById("stat-avg");
     var followersEl = document.getElementById("stat-followers");
     var summaryEl = document.getElementById("cal-summary");
+    var demoNoteEl = document.getElementById("cal-demo-note");
     var monthsEl = document.getElementById("cal-months");
     var bodyEl = document.getElementById("cal-body");
 
@@ -627,6 +628,7 @@
         renderStats(result, extracted.stats || {}, followersStats || {});
 
         grid.dataset.demo = usedDemo ? "true" : "false";
+        if (demoNoteEl) demoNoteEl.hidden = !usedDemo;
 
         var followersValue = followersEl ? followersEl.textContent : "—";
         var calendarStats = {
